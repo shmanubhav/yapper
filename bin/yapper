@@ -136,6 +136,20 @@ esac
 
 [ -f "$SETTINGS" ] || die "missing $SETTINGS"
 
+# --local [ARGS...]: after the same health gate, start a local-model launcher instead of claude:
+# `claude-local --voice ARGS...` from PATH. That launcher adds the two voice hooks to its own settings
+# (it takes no --settings from us), using YAPPER_ROOT and YAPPER_SOCKET exported above.
+LAUNCH=(claude --settings "$SETTINGS")
+if [ "${1-}" = "--local" ]; then
+  shift
+  case "${1-}" in
+    --local|--remote|--install|--stop|--status|--setup|--sample|--config|--check)
+      die "--local starts a session; it takes claude's arguments only, not $1" ;;
+  esac
+  command -v claude-local >/dev/null || die "--local needs claude-local on PATH"
+  LAUNCH=(claude-local --voice)
+fi
+
 if [ "${1-}" = "--config" ]; then
   load_config
   if [ -f "$CONFIG" ]; then say "config file" "$CONFIG"; else say "config file" "$CONFIG (none)"; fi
@@ -415,4 +429,4 @@ fi
 echo "  audio stays on this machine. $HINT"
 echo "  speech stops when you start dictating or send your next prompt. to cut it now: ! \"$R/bin/shh\""
 echo
-exec claude --settings "$SETTINGS" "$@"
+exec "${LAUNCH[@]}" "$@"

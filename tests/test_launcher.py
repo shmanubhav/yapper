@@ -91,6 +91,24 @@ with tempfile.TemporaryDirectory() as tmp:
         r, got = run(tmp, args, label="settings")
         check(r.returncode != 0 and not got and "--settings" in r.stderr, f"refuses a caller's {' '.join(args)}")
 
+    # --local: after the same health gate, claude-local --voice gets the caller's args (and the exports).
+    LOCAL = {"claude-local": 'printf "%s\\n" "$YAPPER_ROOT" "$YAPPER_SOCKET" local "$@" > "$RECORD"'}
+    sock = os.path.join(tmp, ".cache", "yapper", "speech.sock")
+    r, got = run(tmp, ["--local", "--model", "x"], stubs=LOCAL, label="local")
+    check(r.returncode == 0 and got == [ROOT, sock, "local", "--voice", "--model", "x"],
+          f"--local execs claude-local --voice with the caller's args and the exports {got} (rc={r.returncode})")
+    check("ready" in r.stdout, "--local: the speech engine was health-gated first")
+    r, got = run(tmp, ["--local", "--model", "x"], {"CURL_DOWN": "1", "YAPPER_START_WAIT_S": "1"},
+                 stubs={**LOCAL, "nohup": "exit 0", "tts-python": "exit 0"}, label="local-down")
+    check(r.returncode != 0 and not got, f"--local with no speech engine -> claude-local never starts (rc={r.returncode})")
+    r, got = run(tmp, ["--local", "--settings", "x.json"], stubs=LOCAL, label="local-settings")
+    check(r.returncode != 0 and not got and "--settings" in r.stderr, "--local still refuses a caller's --settings")
+    for bad in ("--remote", "--stop", "--local"):
+        r, got = run(tmp, ["--local", bad, "h"], stubs=LOCAL, label="local-bad")
+        check(r.returncode != 0 and not got and "--local starts a session" in r.stderr, f"--local refuses {bad} after it")
+    r, got = run(tmp, ["--local"], label="local-missing")
+    check(r.returncode != 0 and not got and "claude-local on PATH" in r.stderr, "--local with no claude-local on PATH -> refused clearly")
+
     # Dictation is optional: OpenSuperWhisper missing -> a warning, and claude still starts.
     r, got = run(tmp, ["--model", "x"], stubs=NO_OSW, label="no-osw")
     check(r.returncode == 0 and got[2:3] == ["--settings"], f"no OpenSuperWhisper -> claude still starts (rc={r.returncode})")
