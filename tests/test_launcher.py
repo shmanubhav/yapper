@@ -98,6 +98,8 @@ with tempfile.TemporaryDirectory() as tmp:
     check(r.returncode == 0 and got == [ROOT, sock, "local", "--voice", "--model", "x"],
           f"--local execs claude-local --voice with the caller's args and the exports {got} (rc={r.returncode})")
     check("ready" in r.stdout, "--local: the speech engine was health-gated first")
+    check("audio stays on this machine" not in r.stdout and "dictation settings come from claude-local" in r.stdout,
+          "--local: the banner makes no claim about dictation audio it cannot check")
     r, got = run(tmp, ["--local", "--model", "x"], {"CURL_DOWN": "1", "YAPPER_START_WAIT_S": "1"},
                  stubs={**LOCAL, "nohup": "exit 0", "tts-python": "exit 0"}, label="local-down")
     check(r.returncode != 0 and not got, f"--local with no speech engine -> claude-local never starts (rc={r.returncode})")

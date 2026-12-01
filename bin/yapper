@@ -426,7 +426,11 @@ if [ "${1-}" = "--check" ]; then
   exit 0
 fi
 
-echo "  audio stays on this machine. $HINT"
+if [ "${LAUNCH[0]}" = claude ]; then
+  echo "  audio stays on this machine. $HINT"
+else   # --local: keeping built-in dictation off is the launcher's job, which yapper cannot check
+  echo "  speech output stays on this machine; dictation settings come from ${LAUNCH[0]}. $HINT"
+fi
 echo "  speech stops when you start dictating or send your next prompt. to cut it now: ! \"$R/bin/shh\""
 echo
 exec "${LAUNCH[@]}" "$@"
