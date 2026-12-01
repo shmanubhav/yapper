@@ -11,6 +11,7 @@ Launcher `bin/yapper`; hooks `bin/voice-brief` (UserPromptSubmit) and `bin/speak
 - `yapper --check` speaks a test phrase from the real engine; test a change with its own `YAPPER_ENV` and `YAPPER_SOCKET`, as the README describes.
 
 ## Gotchas
+- `yapper --local` hands the session to `claude-local --voice`, not `claude --settings voice-settings.json`: that launcher must add both voice hooks and keep built-in dictation off itself, since yapper cannot check it.
 - The clone that `yapper` on the PATH points at runs the hooks of every yapper session, so a change there takes effect on the next prompt; work in a separate clone.
 - `voice-brief` runs on the blocking prompt path: every network call is bounded at 1 second and every failure is swallowed.
 - `speak-hook` always exits 0 and never writes to stdout; failures go to `~/.cache/yapper/speak.log`.

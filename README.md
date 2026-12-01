@@ -78,7 +78,9 @@ can do clearly marked.
 - `yapper --local [ARGS...]` runs the same health gate, then starts `claude-local --voice ARGS...`
   (a local-model launcher on your PATH) instead of `claude`. That launcher must add the two voice
   hooks to its own settings, since it is not given `voice-settings.json`; yapper exports
-  `YAPPER_ROOT` and `YAPPER_SOCKET` for it. Without such a launcher, `--local` refuses to start.
+  `YAPPER_ROOT` and `YAPPER_SOCKET` for it. It must also keep Claude Code's built-in dictation off
+  (`voiceEnabled` and `voice.enabled` false, as `voice-settings.json` does), or dictated audio may
+  leave this machine. Without such a launcher, `--local` refuses to start.
 - `yapper --status` shows what is running; `yapper --stop` stops the speech engine and the
   mic watcher (OpenSuperWhisper is left alone).
 - `bin/shh` in the clone cuts speech that is playing right now. Inside Claude Code:
