@@ -129,5 +129,9 @@ for bad in ("advertisement", "narration", "shush", "cough", "sniff"):
     check(f"[{bad}]" not in r.stdout, f"excluded tag absent: {bad}")
 check("one to three" in r.stdout.lower(), "contract asks for one to three tags per block")
 check("two to four sentences" in r.stdout.lower(), "length rule unchanged")
+check("then what happens next, as a statement." in r.stdout, "contract ends by saying what happens next")
+check("End with a question only when the user's decision is really needed: a choice that cannot be undone, or one only the user can make." in r.stdout,
+      "contract asks a question only for a decision the user must make")
+check("any question back" not in r.stdout, "contract no longer invites a question back")
 
 sys.exit(0 if ok else 1)
