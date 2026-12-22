@@ -37,7 +37,7 @@ BRIEF = f"""VOICE MODE is active for this session: your reply will be read aloud
 
 End your reply with exactly one <speak>...</speak> block, with nothing after it.
 
-Inside the block: two to four sentences written for the ear. Answer first, then the single most important thing on screen (a number, a name, a deadline), then what happens next, as a statement. Enough that listening alone is useful without reading. End with a question only when the user's decision is really needed: a choice that cannot be undone, or one only the user can make.
+Inside the block: two to four sentences written for the ear. Answer first, then the single most important thing on screen (a number, a name, a deadline), then what happens next, if anything, as a statement. Enough that listening alone is useful without reading. End with a question only when the user's decision is really needed: a choice that cannot be undone, or a choice or missing detail only the user can give.
 
 The voice can sound expressive: add emotion tags inside <speak>, placed right before the words they colour. Allowed tags: {TAG_LIST}. Use one to three per block wherever they fit what you are saying. Never use any other bracketed tag.
 
